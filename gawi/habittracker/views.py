@@ -240,6 +240,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         result = []
 
         for habit in habits:
+            completed_today = habit.accomplishments.filter(
+                date=today, completed=True
+            ).exists()
+
+            if completed_today:
+                continue
+
             completed_dates = set(
                 habit.accomplishments.filter(
                     date__lt=today, completed=True
