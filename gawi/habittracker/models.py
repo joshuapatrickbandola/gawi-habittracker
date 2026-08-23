@@ -76,9 +76,13 @@ class HabitStreak(models.Model):
     archived_at = models.DateTimeField(null=True, blank=True)
 
     def recalculate(self):
-        today = timezone.now().date()
-        streak = 0
+        today = timezone.localtime(timezone.now()).date()
         day = today
+
+        if not self.habit.accomplishments.filter(date=day, completed=True).exists():
+            day -= timedelta(days=1)
+
+        streak = 0
 
         while self.habit.accomplishments.filter(
             date=day,
