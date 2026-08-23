@@ -240,21 +240,20 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         result = []
 
         for habit in habits:
-            records = list(
-                HabitAccomplishment.objects.filter(
-                    habit=habit, date__lt=today
-                ).order_by("-date")
+            completed_dates = set(
+                habit.accomplishments.filter(
+                    date__lt=today, completed=True
+                ).values_list("date", flat=True)
             )
 
-            if not records or records[0].completed:
-                continue
+            start_date = habit.created_at.date()
 
+            day = today - timedelta(days=1)
             missed = 0
-            for record in records:
-                if not record.completed:
-                    missed += 1
-                else:
-                    break
+
+            while day >= start_date and day not in completed_dates:
+                missed += 1
+                day -= timedelta(days=1)
 
             if missed > 0:
                 result.append({"habit": habit, "missed": missed})
