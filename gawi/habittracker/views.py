@@ -236,11 +236,14 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         }
 
     def get_missed_habits(self, habits):
+        today = timezone.localtime(timezone.now()).date()
         result = []
 
         for habit in habits:
             records = list(
-                HabitAccomplishment.objects.filter(habit=habit).order_by("-date")
+                HabitAccomplishment.objects.filter(
+                    habit=habit, date__lt=today
+                ).order_by("-date")
             )
 
             if not records or records[0].completed:
